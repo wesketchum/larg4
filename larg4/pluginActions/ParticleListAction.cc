@@ -42,6 +42,7 @@
 
 // Geant4 includes
 #include "Geant4/G4DynamicParticle.hh"
+#include "Geant4/G4OpticalPhoton.hh"
 #include "Geant4/G4ParticleDefinition.hh"
 #include "Geant4/G4PrimaryParticle.hh"
 #include "Geant4/G4StepPoint.hh"
@@ -78,6 +79,7 @@ namespace larg4 {
     , fKeepTransportation(p.get<bool>("KeepTransportation", false))
     , fKeepSecondToLast(p.get<bool>("KeepSecondToLast", false))
     , fKeepParticlesInVolumes(p.get<std::vector<std::string>>("KeepParticlesInVolumes", {}))
+    , fKeepOpticalPhotons(p.get<bool>("KeepOpticalPhotons", true))
     , fKeepDroppedParticlesInVolumes(
         p.get<std::vector<std::string>>("KeepDroppedParticlesInVolumes", {}))
     , fStoreDroppedMCParticles(!fKeepDroppedParticlesInVolumes.empty())
@@ -246,6 +248,12 @@ namespace larg4 {
     // Particle type.
     G4ParticleDefinition* particleDefinition = track->GetDefinition();
     G4int pdgCode = particleDefinition->GetPDGEncoding();
+
+    // Optical photons can be left out of the particle list entirely (photon library builds)
+    if (!fKeepOpticalPhotons && particleDefinition == G4OpticalPhoton::Definition()) {
+      fCurrentParticle.clear();
+      return;
+    }
 
     // Get Geant4's ID number for this track.  This will be the same
     // ID number that we'll use in the ParticleList.
