@@ -260,6 +260,7 @@ namespace larg4 {
 
     std::vector<std::string>
       fKeepParticlesInVolumes; ///<Only write particles that have trajectories through these volumes
+    bool fKeepOpticalPhotons;    ///< false: optical photons get no MCParticle (photon library builds)
 
     std::vector<std::string> fKeepDroppedParticlesInVolumes; ///<Only write particles that have
                                                              ///<trajectories through these volumes

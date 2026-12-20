@@ -42,5 +42,22 @@ cet_build_plugin(ParticleListAction artg4tk::ActionService
   range-v3::range-v3
 )
 
+cet_build_plugin(OpticalVoxelGunAction artg4tk::ActionService
+  LIBRARIES
+  PUBLIC
+  art::Framework_Services_Registry
+  canvas::canvas
+  PRIVATE
+  art::Framework_Principal
+  artg4tk::services_ActionHolder_service
+  cetlib_except::cetlib_except
+  fhiclcpp::fhiclcpp
+  messagefacility::MF_MessageLogger
+  Geant4::G4global
+  Geant4::G4particles
+  Geant4::G4event
+  CLHEP::CLHEP
+)
+
 install_headers()
 install_source()
