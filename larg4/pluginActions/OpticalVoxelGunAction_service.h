@@ -7,6 +7,10 @@
 // the direction. No simb::MCTruth or simb::MCParticle is made for them.
 //
 // fhicl: SourceTag (art::InputTag, default "generator")
+//        LiquidMaterial (string, default ""): if given, a start point is accepted only where the Geant4
+//        material is this one ("LAr"); points in steel, field shapers, insulation and so on are drawn
+//        again, so the photons are uniform over the liquid part of the voxel box and the library
+//        value is the visibility per photon born in the liquid.
 #ifndef LARG4_OPTICALVOXELGUNACTION_SERVICE_H
 #define LARG4_OPTICALVOXELGUNACTION_SERVICE_H
 
@@ -15,10 +19,13 @@
 #include "art/Framework/Services/Registry/ServiceDeclarationMacros.h"
 #include "canvas/Utilities/InputTag.h"
 
+#include <string>
+
 namespace fhicl {
   class ParameterSet;
 }
 class G4Event;
+class G4Material;
 
 namespace larg4 {
 
@@ -30,6 +37,8 @@ namespace larg4 {
     void generatePrimaries(G4Event* anEvent) override;
 
     art::InputTag fSourceTag;
+    std::string fLiquidMaterial;
+    G4Material const* fLiquid = nullptr;
   };
 
 } // namespace larg4

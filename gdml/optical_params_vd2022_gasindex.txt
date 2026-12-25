@@ -1,0 +1,51 @@
+# Optical parameters for the DUNE FD-VD photon library, read by optical_gdml.py.
+# Set "vd2022_gasindex" = the set "vd2022" (AI -- libbuild-phase2-prep_optical_params_vd2022.txt) plus a refractive index for the
+# gas above the liquid (last row), so that the liquid surface reflects and refracts. The first 39 lines are the vd2022 file unchanged.
+# Set "vd2022": the July 2022 build of the existing 1x8x14 libraries, chosen as the baseline
+# on 20 Dec 2026. One table against photon energy serves argon (128 nm = 9.69 eV) and xenon
+# (175 nm = 7.08 eV) light, as the 2022 build did (deck slides 10-11: "different photon
+# energies to switch different parameters between argon and xenon").
+#
+# Sources
+#   [deck]  J. Li, "Hybrid model for light simulation in DUNE-VD", PDS Phys+Sim meeting,
+#           11 July 2022, DUNE-vd-light.pdf (Indico 55146, contribution 245602), slide 4 (R, abs), slide 7 (Rayleigh)
+#   [lprop] lardataalg v10_03_01 job/larproperties.fcl (standard_properties), line numbers given;
+#           inherited unchanged by dunefdvd_properties (dunecore v10_10_04d00 larproperties_dune.fcl:7-18)
+#   [assume] no stated value; the release's steel default (larproperties.fcl:73)
+#
+# Format: "grid NAME e1 e2 ..." defines an energy grid in eV. A data row is
+#   kind target property grid v1 v2 ... | source
+# kind = material (a material property of target) or surface (an optical surface on every
+# logical volume made of material target). Units: ABSLENGTH and RAYLEIGH in cm; others unitless.
+# Surfaces: REFLECTIVITY = R, DIFFUSE = fraction of reflections that are Lambertian (the rest mirror).
+# Geant4 interpolates linearly between grid points and holds the end values outside the grid.
+#
+# The "band" grid keeps each value flat across the photon spectrum of its light:
+# argon photons are 9.7 +- 0.25 eV (8.9-11.5 eV holds the 128 nm value), xenon photons are
+# around 7.08 eV (6.0-7.5 eV holds the 175 nm value); between 7.5 and 8.9 eV, where neither
+# emits, the value is interpolated.
+
+grid band 6.00 7.08 7.50 8.90 9.69 11.50
+grid fine 1.18626 1.68626 2.18626 2.68626 3.18626 3.68626 4.18626 4.68626 5.18626 5.68626 6.18626 6.68626 7.18626 7.68626 8.18626 8.68626 9.18626 9.68626 10.1863 10.6863 11.1863
+grid abs 4 5 6 7 8 9 10 11
+
+material LAr RINDEX    fine 1.24664 1.2205 1.22694 1.22932 1.23124 1.23322 1.23545 1.23806 1.24116 1.24489 1.24942 1.25499 1.26197 1.2709 1.28263 1.29865 1.32169 1.35747 1.42039 1.56011 2.16626 | [lprop]:56-57
+material LAr ABSLENGTH abs  8000 8000 8000 8000 8000 2000 2000 2000 | [lprop]:60-61; agrees with [deck] slide 4: 80 m at 175 nm (7.08 eV), 20 m at 128 nm (9.69 eV)
+material LAr RAYLEIGH  fine 1200800 390747 128633 54969.1 27191.8 14853.7 8716.9 5397.42 3481.37 2316.51 1577.63 1092.02 763.045 534.232 371.335 252.942 165.38 99.9003 51.2653 17.495 0.964341 | [lprop]:65-66 (98.6 cm at 9.7 eV); [deck] slide 7: about 100 cm for argon. At 7.08 eV the table gives about 8.3 m; the deck gives no xenon value
+
+surface STEEL_STAINLESS_Fe7Cr2Ni REFLECTIVITY band 0.40 0.40 0.40 0.30 0.30 0.30 | [deck] slide 4: steel R(175 nm) = 0.4, R(128 nm) = 0.3
+surface STEEL_STAINLESS_Fe7Cr2Ni DIFFUSE      band 0.5 0.5 0.5 0.5 0.5 0.5       | [assume]
+surface ALUMINUM_Al              REFLECTIVITY band 0.70 0.70 0.70 0.70 0.70 0.70 | [deck] slide 4: Al R(175 nm) = R(128 nm) = 0.7 (field cage: volFieldShaper, volFieldShaperSlim)
+surface ALUMINUM_Al              DIFFUSE      band 0.5 0.5 0.5 0.5 0.5 0.5       | [assume]
+surface vm2000                   REFLECTIVITY band 0.12 0.12 0.12 0.06 0.06 0.06 | [deck] slide 4: anode = Cu R 0.30 (175 nm), 0.15 (128 nm) x 40% solid area of the perforated PCB = 0.12, 0.06 (anode: volAnodePlate, material vm2000)
+surface vm2000                   DIFFUSE      band 0.5 0.5 0.5 0.5 0.5 0.5       | [assume]
+
+# ---- added for the liquid surface (set "vd2022_gasindex"), 22 Dec 2026 ----
+# The gas above the liquid (material ArGas, volGaseousArgon). With no RINDEX the gas is a material Geant4 cannot enter: a photon that
+# reaches the liquid surface is killed (NoRINDEX), so the surface absorbs everything. With a RINDEX on both sides the boundary is a
+# dielectric-dielectric one (no optical surface is defined on it): Fresnel reflection and transmission with random polarisation, and
+# total internal reflection beyond the critical angle asin(n_gas / n_LAr) = 47.5 degrees at 9.7 eV (n_LAr = 1.357 above). Nothing else
+# is needed: no ABSLENGTH or RAYLEIGH for the gas (photons that enter it travel until a surface: the steel shell skin, R 0.30, or an
+# optical detector), and no surface on the gas volume. Checked with a point source under a flat surface (AI -- geom-trial.md section 9.4).
+# The value is not critical: n = 1.003 would move the critical angle by 0.1 degree.
+material ArGas RINDEX fine 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 1.001 | [assume] n - 1 of argon gas near 1e-3 in the VUV (visible n - 1 = 2.8e-4 at STP; the Ar 105 nm resonance raises it about three times at 128 nm; the GDML gas density 1.66 mg/cm3 is about the STP value). Order of magnitude from memory of the dispersion of argon gas (Bideau-Mehu et al., 1973), NOT checked against the paper
